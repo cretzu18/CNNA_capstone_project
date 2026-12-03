@@ -1,0 +1,78 @@
+# CCNA Capstone Network Lab
+
+A complete medium-sized enterprise network design and implementation built in **Cisco Packet Tracer** (`medium_business_topology.pkt`), covering core **CCNA 200-301** concepts across Layer 2 switching, Layer 3 routing, redundancy, wireless, IP services, and network security.
+
+---
+
+## Scenario Overview
+
+- **Headquarters (HQ):** Redundant Layer 2/Layer 3 LAN with Multilayer Switches (HSRP + Rapid PVST+ + LACP), dedicated Server Farm (DNS, Web, Syslog, NTP, AAA), and Wireless LAN Controller (WLC) with Lightweight APs.
+- **Branch Office:** Single-router site using Router-on-a-Stick (ROAS), connected to HQ via a private WAN link and to the ISP via a backup link.
+- **ISP (Simulated):** External router and public web/DNS server used to verify NAT/PAT, static NAT, and Internet reachability.
+
+---
+
+## Topology
+
+
+_Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt)
+
+---
+
+## VLSM Addressing Plan
+
+### 1. Headquarters (HQ) — Base Block: `10.10.0.0/23`
+
+> **Gateway Convention (HSRP):** Each HQ VLAN reserves **+3 IPs** for redundancy:
+> - **1st usable IP** → HSRP Virtual IP (Default Gateway)
+> - **2nd usable IP** → `HQ-MLS1` SVI
+> - **3rd usable IP** → `HQ-MLS2` SVI
+
+| VLAN | Name | Hosts Required (+HSRP) | Network Address | Subnet Mask | Usable Host Range | Broadcast Address |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| **50** | `GUEST_WIFI` | 110 (+3 = 113) | `10.10.0.0/25` | `255.255.255.128` | `10.10.0.1` – `10.10.0.126` | `10.10.0.127` |
+| **20** | `SALES` | 55 (+3 = 58) | `10.10.0.128/26` | `255.255.255.192` | `10.10.0.129` – `10.10.0.190` | `10.10.0.191` |
+| **60** | `VOICE` | 45 (+3 = 48) | `10.10.0.192/26` | `255.255.255.192` | `10.10.0.193` – `10.10.0.254` | `10.10.0.255` |
+| **30** | `HR_FINANCE` | 25 (+3 = 28) | `10.10.1.0/27` | `255.255.255.224` | `10.10.1.1` – `10.10.1.30` | `10.10.1.31` |
+| **10** | `IT_ADMIN` | 10 (+3 = 13) | `10.10.1.32/28` | `255.255.255.240` | `10.10.1.33` – `10.10.1.46` | `10.10.1.47` |
+| **40** | `SERVERS` | 10 (+3 = 13) | `10.10.1.48/28` | `255.255.255.240` | `10.10.1.49` – `10.10.1.62` | `10.10.1.63` |
+| **99** | `MGMT` | 10 (+3 = 13) | `10.10.1.64/28` | `255.255.255.240` | `10.10.1.65` – `10.10.1.78` | `10.10.1.79` |
+| **P2P** | `HQ-R1 ↔ HQ-MLS1` | 2 | `10.10.1.80/30` | `255.255.255.252` | `10.10.1.81` – `10.10.1.82` | `10.10.1.83` |
+| **P2P** | `HQ-R1 ↔ HQ-MLS2` | 2 | `10.10.1.84/30` | `255.255.255.252` | `10.10.1.85` – `10.10.1.86` | `10.10.1.87` |
+| **999** | `BLACKHOLE` | — | _Unused / Native VLAN_ | — | — | — |
+
+---
+
+### 2. Branch Office — Base Block: `10.20.0.0/24`
+
+> **Gateway Convention (ROAS):** Each Branch VLAN reserves **+1 IP** (the **1st usable IP**) for the `BR-R1` subinterface.
+
+| VLAN | Name | Hosts Required (+ROAS) | Network Address | Subnet Mask | Usable Host Range | Broadcast Address |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| **110** | `BR_USERS` | 50 (+1 = 51) | `10.20.0.0/26` | `255.255.255.192` | `10.20.0.1` – `10.20.0.62` | `10.20.0.63` |
+| **120** | `BR_WIFI_GUEST` | 25 (+1 = 26) | `10.20.0.64/27` | `255.255.255.224` | `10.20.0.65` – `10.20.0.94` | `10.20.0.95` |
+| **130** | `BR_VOICE` | 20 (+1 = 21) | `10.20.0.96/27` | `255.255.255.224` | `10.20.0.97` – `10.20.0.126` | `10.20.0.127` |
+| **199** | `BR_MGMT` | 5 (+1 = 6) | `10.20.0.128/29` | `255.255.255.248` | `10.20.0.129` – `10.20.0.134` | `10.20.0.135` |
+
+---
+
+### 3. WAN Links
+
+| Link | Base Block | Network Address | Subnet Mask | Usable Host Range | Broadcast Address |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `HQ-R1 ↔ BR-R1` (Private WAN) | `172.16.0.0/28` | `172.16.0.0/30` | `255.255.255.252` | `172.16.0.1` – `172.16.0.2` | `172.16.0.3` |
+| `HQ-R1 ↔ ISP-R1` (Primary Internet) | `203.0.113.0/29` | `203.0.113.0/30` | `255.255.255.252` | `203.0.113.1` – `203.0.113.2` | `203.0.113.3` |
+| `BR-R1 ↔ ISP-R1` (Backup Internet) | `203.0.113.0/29` | `203.0.113.4/30` | `255.255.255.252` | `203.0.113.5` – `203.0.113.6` | `203.0.113.7` |
+
+---
+
+## Implementation Checklist
+
+- [x] Network design & VLSM addressing plan
+- [ ] **Layer 2 Switching:** VLANs, 802.1Q Trunks (custom Native VLAN, DTP disabled), LACP EtherChannel, Rapid PVST+ (Primary/Secondary Root), PortFast & BPDU Guard
+- [ ] **Inter-VLAN Routing & FHRP:** SVIs + HSRP in HQ; Router-on-a-Stick (ROAS) in Branch
+- [ ] **Routing:** OSPFv2 (Area 0, manual Router IDs, `passive-interface`, `default-information originate`) + Static / Floating Static default routes
+- [ ] **IP Services:** DHCP + DHCP Relay (`ip helper-address`), PAT (NAT Overload), Static NAT for internal Web server, DNS, NTP, Syslog
+- [ ] **Wireless (WLAN):** WLC + LAP deployment with `NovaTech-Corp` and `NovaTech-Guest` SSIDs (WPA2)
+- [ ] **Security (L2 & L3):** SSHv2, encrypted passwords, Port Security, DHCP Snooping, Dynamic ARP Inspection (DAI), Standard & Extended ACLs
+- [ ] **Verification & Documentation:** Export running configs to `configs/` and attach verification outputs
