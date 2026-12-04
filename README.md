@@ -66,6 +66,54 @@ _Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt
 
 ---
 
+## Access Switch Port Assignments
+
+### `HQ-SW1`
+| Ports | Mode | VLAN | Description |
+| :--- | :--- | :--- | :--- |
+| `Fa0/1 – Fa0/3` | Access | **VLAN 10** (`IT_ADMIN`) | IT Admin PCs |
+| `Fa0/4 – Fa0/6` | Access + Voice | **VLAN 20** (`SALES`) + **Voice 60** | Sales PCs & IP Phones |
+| `Fa0/7 – Fa0/9` | Access + Voice | **VLAN 30** (`HR_FINANCE`) + **Voice 60** | HR/Finance PCs & IP Phones |
+| `Fa0/10 – Fa0/11` | Access | **VLAN 99** (`MGMT`) | Lightweight Access Points (LAP) |
+| `Fa0/12 – Fa0/24` | Access (Shutdown) | **VLAN 999** (`BLACKHOLE`) | Unused ports |
+| `Gig0/1` | Trunk | Allowed: `10,20,30,40,50,60,99` (Native `999`) | Uplink to `HQ-MLS1` |
+| `Gig0/2` | Trunk | Allowed: `10,20,30,40,50,60,99` (Native `999`) | Uplink to `HQ-MLS2` |
+
+### `HQ-SW2`
+| Ports | Mode | VLAN | Description |
+| :--- | :--- | :--- | :--- |
+| `Fa0/1 – Fa0/5` | Access | **VLAN 40** (`SERVERS`) | Internal Servers (DNS, Web, Syslog/NTP, AAA) |
+| `Fa0/6 – Fa0/7` | Access | **VLAN 20** (`SALES`) | Sales PCs |
+| `Fa0/8 – Fa0/9` | Access | **VLAN 99** (`MGMT`) | Lightweight Access Point (LAP) |
+| `Fa0/10` | Trunk | Allowed: `20,50,99` (Native `99` / `999`) | Wireless LAN Controller (WLC) |
+| `Fa0/11 – Fa0/24` | Access (Shutdown) | **VLAN 999** (`BLACKHOLE`) | Unused ports |
+| `Gig0/1` | Trunk | Allowed: `10,20,30,40,50,60,99` (Native `999`) | Uplink to `HQ-MLS1` |
+| `Gig0/2` | Trunk | Allowed: `10,20,30,40,50,60,99` (Native `999`) | Uplink to `HQ-MLS2` |
+
+### `BR-SW1`
+| Ports | Mode | VLAN | Description |
+| :--- | :--- | :--- | :--- |
+| `Fa0/1 – Fa0/4` | Access + Voice | **VLAN 110** (`BR_USERS`) + **Voice 130** | Branch PCs & IP Phones |
+| `Fa0/5 – Fa0/6` | Access | **VLAN 120** (`BR_WIFI_GUEST`) | Branch Guest AP |
+| `Fa0/7 – Fa0/24` | Access (Shutdown) | **VLAN 999** (`BLACKHOLE`) | Unused ports |
+| `Gig0/1` | Trunk | Allowed: `110,120,130,199` (Native `999`) | Uplink to `BR-R1` (ROAS) |
+
+---
+
+## Device Credentials & SSH (Lab Only)
+
+* **IP Domain Name:** `nova.com`
+* **SSH Username:** `Admin01`
+* **SSH Password:** `Admin01Pa55`
+
+| Device | Enable Secret |
+| :--- | :--- |
+| `HQ-SW1` | `hq1pa55` |
+| `HQ-SW2` | `hq2pa55` |
+| `BR-SW1` | `br1pa55` |
+
+---
+
 ## Implementation Checklist
 
 - [x] Network design & VLSM addressing plan
