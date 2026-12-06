@@ -100,6 +100,33 @@ _Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt
 
 ---
 
+## Multilayer Switches (`HQ-MLS1` & `HQ-MLS2`)
+
+* **EtherChannel:** LACP (`Port-channel 1`, `mode active`) connecting `HQ-MLS1 ↔ HQ-MLS2` (802.1Q trunk, Native VLAN `999`, Allowed: `10,20,30,40,50,60,99`).
+* **Spanning Tree (Rapid PVST+):**
+  * `HQ-MLS1`: Root Primary for VLANs `10, 20, 30, 40` · Root Secondary for VLANs `50, 60, 99`
+  * `HQ-MLS2`: Root Primary for VLANs `50, 60, 99` · Root Secondary for VLANs `10, 20, 30, 40`
+* **Inter-VLAN Routing:** `ip routing` enabled on both MLSs, with HSRP v2 Active gateways aligned to the STP Root Bridge for each VLAN (`priority 110` + `preempt` on Active).
+
+### SVI & HSRP Plan
+| VLAN | Name | Subnet Mask | HSRP Virtual IP | `HQ-MLS1` SVI | `HQ-MLS2` SVI | Active Gateway / STP Root |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **10** | `IT_ADMIN` | `255.255.255.240` | `10.10.1.33` | `10.10.1.34` | `10.10.1.35` | `HQ-MLS1` |
+| **20** | `SALES` | `255.255.255.192` | `10.10.0.129` | `10.10.0.130` | `10.10.0.131` | `HQ-MLS1` |
+| **30** | `HR_FINANCE` | `255.255.255.224` | `10.10.1.1` | `10.10.1.2` | `10.10.1.3` | `HQ-MLS1` |
+| **40** | `SERVERS` | `255.255.255.240` | `10.10.1.49` | `10.10.1.50` | `10.10.1.51` | `HQ-MLS1` |
+| **50** | `GUEST_WIFI` | `255.255.255.128` | `10.10.0.1` | `10.10.0.2` | `10.10.0.3` | `HQ-MLS2` |
+| **60** | `VOICE` | `255.255.255.192` | `10.10.0.193` | `10.10.0.194` | `10.10.0.195` | `HQ-MLS2` |
+| **99** | `MGMT` | `255.255.255.240` | `10.10.1.65` | `10.10.1.66` | `10.10.1.67` | `HQ-MLS2` |
+
+### Layer 3 Uplinks (`no switchport`)
+| Device | Link | Interface IP | Subnet Mask |
+| :--- | :--- | :--- | :--- |
+| `HQ-MLS1` | `HQ-MLS1 ↔ HQ-R1` | `10.10.1.82` | `255.255.255.252` |
+| `HQ-MLS2` | `HQ-MLS2 ↔ HQ-R1` | `10.10.1.86` | `255.255.255.252` |
+
+---
+
 ## Device Credentials & SSH (Lab Only)
 
 * **IP Domain Name:** `nova.com`
@@ -117,8 +144,8 @@ _Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt
 ## Implementation Checklist
 
 - [x] Network design & VLSM addressing plan
-- [ ] **Layer 2 Switching:** VLANs, 802.1Q Trunks (custom Native VLAN, DTP disabled), LACP EtherChannel, Rapid PVST+ (Primary/Secondary Root), PortFast & BPDU Guard
-- [ ] **Inter-VLAN Routing & FHRP:** SVIs + HSRP in HQ; Router-on-a-Stick (ROAS) in Branch
+- [x] **Layer 2 Switching:** VLANs, 802.1Q Trunks (custom Native VLAN, DTP disabled), LACP EtherChannel, Rapid PVST+ (Primary/Secondary Root), PortFast & BPDU Guard
+- [ ] **Inter-VLAN Routing & FHRP:** SVIs + HSRP in HQ (done); Router-on-a-Stick (ROAS) in Branch (pending)
 - [ ] **Routing:** OSPFv2 (Area 0, manual Router IDs, `passive-interface`, `default-information originate`) + Static / Floating Static default routes
 - [ ] **IP Services:** DHCP + DHCP Relay (`ip helper-address`), PAT (NAT Overload), Static NAT for internal Web server, DNS, NTP, Syslog
 - [ ] **Wireless (WLAN):** WLC + LAP deployment with `NovaTech-Corp` and `NovaTech-Guest` SSIDs (WPA2)
