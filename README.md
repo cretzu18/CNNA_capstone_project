@@ -127,6 +127,42 @@ _Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt
 
 ---
 
+## Routers & WAN Routing (`HQ-R1`, `BR-R1`, `ISP-R1`)
+
+### Router Interface Plan
+| Device | Link / Role | IP Address | Subnet Mask |
+| :--- | :--- | :--- | :--- |
+| `HQ-R1` | `HQ-R1 ↔ HQ-MLS1` | `10.10.1.81` | `255.255.255.252` |
+| `HQ-R1` | `HQ-R1 ↔ HQ-MLS2` | `10.10.1.85` | `255.255.255.252` |
+| `HQ-R1` | `HQ-R1 ↔ BR-R1` (Private WAN) | `172.16.0.1` | `255.255.255.252` |
+| `HQ-R1` | `HQ-R1 ↔ ISP-R1` (Primary Internet) | `203.0.113.1` | `255.255.255.252` |
+| `BR-R1` | `BR-R1 ↔ HQ-R1` (Private WAN) | `172.16.0.2` | `255.255.255.252` |
+| `BR-R1` | `BR-R1 ↔ ISP-R1` (Backup Internet) | `203.0.113.5` | `255.255.255.252` |
+| `ISP-R1` | `ISP-R1 ↔ HQ-R1` | `203.0.113.2` | `255.255.255.252` |
+| `ISP-R1` | `ISP-R1 ↔ BR-R1` | `203.0.113.6` | `255.255.255.252` |
+| `ISP-R1` | External Server LAN (`8.8.8.8/24`) | `8.8.8.1` | `255.255.255.0` |
+
+### Branch Router-on-a-Stick (`BR-R1` Subinterfaces)
+| Subinterface | Encapsulation | IP Address | Subnet Mask | VLAN Name |
+| :--- | :--- | :--- | :--- | :--- |
+| `.110` | `dot1Q 110` | `10.20.0.1` | `255.255.255.192` | `BR_USERS` |
+| `.120` | `dot1Q 120` | `10.20.0.65` | `255.255.255.224` | `BR_WIFI_GUEST` |
+| `.130` | `dot1Q 130` | `10.20.0.97` | `255.255.255.224` | `BR_VOICE` |
+| `.199` | `dot1Q 199` | `10.20.0.129` | `255.255.255.248` | `BR_MGMT` |
+| `.999` | `dot1Q 999 native` | — | — | `BLACKHOLE` (Native) |
+
+### Routing & NAT Summary
+* **OSPFv2 (Area 0):**
+  * Manual Router IDs: `HQ-R1` (`1.1.1.1`), `HQ-MLS1` (`2.2.2.2`), `HQ-MLS2` (`3.3.3.3`), `BR-R1` (`4.4.4.4`).
+  * `passive-interface default` on `HQ-MLS1`, `HQ-MLS2`, and `BR-R1` (allowing adjacencies only on routed links and `Vlan99` between MLSs).
+  * `default-information originate` on `HQ-R1` to advertise the default Internet route to all internal devices.
+* **Static & Backup Routing:**
+  * `HQ-R1`: Primary default route `0.0.0.0/0` via `203.0.113.2` (`ISP-R1`).
+  * `BR-R1`: Floating static backup default route `0.0.0.0/0` via `203.0.113.6` with **AD `120`** (activates automatically if the OSPF-learned default route via HQ fails).
+* **PAT (NAT Overload):** Configured on both `HQ-R1` (for `10.0.0.0/8`) and `BR-R1` (for `10.20.0.0/24` on backup failover).
+
+---
+
 ## Device Credentials & SSH (Lab Only)
 
 * **IP Domain Name:** `nova.com`
@@ -138,6 +174,8 @@ _Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt
 | `HQ-SW1` | `hq1pa55` |
 | `HQ-SW2` | `hq2pa55` |
 | `BR-SW1` | `br1pa55` |
+| `HQ-R1` | `hq1pa55` |
+| `BR-R1` | `br1pa55` |
 
 ---
 
@@ -145,9 +183,9 @@ _Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt
 
 - [x] Network design & VLSM addressing plan
 - [x] **Layer 2 Switching:** VLANs, 802.1Q Trunks (custom Native VLAN, DTP disabled), LACP EtherChannel, Rapid PVST+ (Primary/Secondary Root), PortFast & BPDU Guard
-- [ ] **Inter-VLAN Routing & FHRP:** SVIs + HSRP in HQ (done); Router-on-a-Stick (ROAS) in Branch (pending)
-- [ ] **Routing:** OSPFv2 (Area 0, manual Router IDs, `passive-interface`, `default-information originate`) + Static / Floating Static default routes
-- [ ] **IP Services:** DHCP + DHCP Relay (`ip helper-address`), PAT (NAT Overload), Static NAT for internal Web server, DNS, NTP, Syslog
+- [x] **Inter-VLAN Routing & FHRP:** SVIs + HSRP in HQ; Router-on-a-Stick (ROAS) in Branch
+- [x] **Routing:** OSPFv2 (Area 0, manual Router IDs, `passive-interface`, `default-information originate`) + Static / Floating Static default routes
+- [ ] **IP Services:** PAT (NAT Overload) (done); DHCP + DHCP Relay (`ip helper-address`), Static NAT for internal Web server, DNS, NTP, Syslog (pending)
 - [ ] **Wireless (WLAN):** WLC + LAP deployment with `NovaTech-Corp` and `NovaTech-Guest` SSIDs (WPA2)
 - [ ] **Security (L2 & L3):** SSHv2, encrypted passwords, Port Security, DHCP Snooping, Dynamic ARP Inspection (DAI), Standard & Extended ACLs
 - [ ] **Verification & Documentation:** Export running configs to `configs/` and attach verification outputs
