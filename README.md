@@ -163,6 +163,25 @@ _Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt
 
 ---
 
+## IP Services & Server Farm (VLAN 40 — `10.10.1.48/28`)
+
+All internal servers connect to `HQ-SW2` (`Fa0/1 – Fa0/4`) with Subnet Mask `255.255.255.240`, Default Gateway `10.10.1.49` (HSRP VIP), and DNS `10.10.1.52`.
+
+| Server | Port (`HQ-SW2`) | Static IP | Services |
+| :--- | :--- | :--- | :--- |
+| `SRV-DNS-DHCP` | `Fa0/1` | `10.10.1.52` | Centralized DHCP (HQ & Branch pools) + DNS |
+| `SRV-WEB` | `Fa0/2` | `10.10.1.53` | Internal HTTP Server (exposed externally via Static PAT) |
+| `SRV-SYSLOG-NTP` | `Fa0/3` | `10.10.1.54` | Centralized Syslog + NTP Time Server |
+| `SRV-AAA` | `Fa0/4` | `10.10.1.55` | RADIUS Server for WLC (`10.10.1.70`) WPA2-Enterprise |
+
+### Key Service Configurations
+* **DHCP & DHCP Relay:** Centralized pools configured for all HQ and Branch client VLANs (including WLC address option `10.10.1.70` in the `HQ_MGMT` pool for LAP discovery). `ip helper-address 10.10.1.52` configured on `HQ-MLS1`, `HQ-MLS2`, and `BR-R1`.
+* **DNS:** A-records for `www.nova.com` → `10.10.1.53` and `www.external.com` → `8.8.8.8`.
+* **Static PAT (Port Forwarding):** Configured on `HQ-R1` (`tcp 10.10.1.53:80` mapped to external interface `203.0.113.1:80`).
+* **NTP & Syslog:** Internal network devices configured to synchronize time and forward `informational` logs with timestamps to `10.10.1.54`.
+
+---
+
 ## Device Credentials & SSH (Lab Only)
 
 * **IP Domain Name:** `nova.com`
@@ -185,7 +204,7 @@ _Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt
 - [x] **Layer 2 Switching:** VLANs, 802.1Q Trunks (custom Native VLAN, DTP disabled), LACP EtherChannel, Rapid PVST+ (Primary/Secondary Root), PortFast & BPDU Guard
 - [x] **Inter-VLAN Routing & FHRP:** SVIs + HSRP in HQ; Router-on-a-Stick (ROAS) in Branch
 - [x] **Routing:** OSPFv2 (Area 0, manual Router IDs, `passive-interface`, `default-information originate`) + Static / Floating Static default routes
-- [ ] **IP Services:** PAT (NAT Overload) (done); DHCP + DHCP Relay (`ip helper-address`), Static NAT for internal Web server, DNS, NTP, Syslog (pending)
+- [x] **IP Services:** DHCP + DHCP Relay (`ip helper-address`), PAT (NAT Overload), Static PAT (Port Forwarding) for internal Web server, DNS, NTP, Syslog, RADIUS (`SRV-AAA`)
 - [ ] **Wireless (WLAN):** WLC + LAP deployment with `NovaTech-Corp` and `NovaTech-Guest` SSIDs (WPA2)
 - [ ] **Security (L2 & L3):** SSHv2, encrypted passwords, Port Security, DHCP Snooping, Dynamic ARP Inspection (DAI), Standard & Extended ACLs
 - [ ] **Verification & Documentation:** Export running configs to `configs/` and attach verification outputs
