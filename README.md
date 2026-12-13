@@ -74,7 +74,7 @@ _Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt
 | `Fa0/1 – Fa0/3` | Access | **VLAN 10** (`IT_ADMIN`) | IT Admin PCs |
 | `Fa0/4 – Fa0/6` | Access + Voice | **VLAN 20** (`SALES`) + **Voice 60** | Sales PCs & IP Phones |
 | `Fa0/7 – Fa0/9` | Access + Voice | **VLAN 30** (`HR_FINANCE`) + **Voice 60** | HR/Finance PCs & IP Phones |
-| `Fa0/10 – Fa0/11` | Access | **VLAN 99** (`MGMT`) | Lightweight Access Points (LAP) |
+| `Fa0/10 – Fa0/11` | Access | **VLAN 20** (`SALES`) | HQ Corporate Access Point (`AP-Corp`) |
 | `Fa0/12 – Fa0/24` | Access (Shutdown) | **VLAN 999** (`BLACKHOLE`) | Unused ports |
 | `Gig0/1` | Trunk | Allowed: `10,20,30,40,50,60,99` (Native `999`) | Uplink to `HQ-MLS1` |
 | `Gig0/2` | Trunk | Allowed: `10,20,30,40,50,60,99` (Native `999`) | Uplink to `HQ-MLS2` |
@@ -84,9 +84,8 @@ _Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt
 | :--- | :--- | :--- | :--- |
 | `Fa0/1 – Fa0/5` | Access | **VLAN 40** (`SERVERS`) | Internal Servers (DNS, Web, Syslog/NTP, AAA) |
 | `Fa0/6 – Fa0/7` | Access | **VLAN 20** (`SALES`) | Sales PCs |
-| `Fa0/8 – Fa0/9` | Access | **VLAN 99** (`MGMT`) | Lightweight Access Point (LAP) |
-| `Fa0/10` | Trunk | Allowed: `20,50,99` (Native `99` / `999`) | Wireless LAN Controller (WLC) |
-| `Fa0/11 – Fa0/24` | Access (Shutdown) | **VLAN 999** (`BLACKHOLE`) | Unused ports |
+| `Fa0/8 – Fa0/9` | Access | **VLAN 50** (`GUEST_WIFI`) | HQ Guest Access Point (`AP-Guest`) |
+| `Fa0/10 – Fa0/24` | Access (Shutdown) | **VLAN 999** (`BLACKHOLE`) | Unused ports |
 | `Gig0/1` | Trunk | Allowed: `10,20,30,40,50,60,99` (Native `999`) | Uplink to `HQ-MLS1` |
 | `Gig0/2` | Trunk | Allowed: `10,20,30,40,50,60,99` (Native `999`) | Uplink to `HQ-MLS2` |
 
@@ -182,6 +181,18 @@ All internal servers connect to `HQ-SW2` (`Fa0/1 – Fa0/4`) with Subnet Mask `2
 
 ---
 
+## Wireless (WLAN)
+
+| Access Point | Location / Switch Port | SSID | VLAN | Security | DHCP Pool |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `AP-Corp` (`AP-PT`) | HQ (`HQ-SW1 Fa0/10`) | `Corp-WiFi` | **VLAN 20** (`SALES`) | WPA2-PSK (AES) | `HQ_SALES` (`10.10.0.132+`) |
+| `AP-Guest` (`AP-PT`) | HQ (`HQ-SW2 Fa0/8`) | `Guest-WiFi` | **VLAN 50** (`GUEST_WIFI`) | WPA2-PSK (AES) | `HQ_GUEST` (`10.10.0.4+`) |
+| `AP-Branch` (`AP-PT`) | Branch (`BR-SW1 Fa0/5`) | `Branch-Guest` | **VLAN 120** (`BR_WIFI_GUEST`) | WPA2-PSK (AES) | `BR_GUEST` (`10.20.0.66+`) |
+
+> **Design Note (WLC-2504 Limitation in Packet Tracer):** An initial **WLC-2504 + Lightweight AP (CAPWAP)** architecture with dynamic VLAN interfaces (`vlan20_corp`, `vlan50_guest`) and **RADIUS** (`SRV-AAA`) authentication was configured and tested. Due to known **Cisco Packet Tracer 9.0.1** simulation bugs affecting WLC dynamic interface VLAN tagging and DHCP relay, the HQ wireless layer was transitioned to dedicated autonomous APs (`AP-PT`) mapped per VLAN to keep end-to-end DHCP, routing, and ACL testing reliable.
+
+---
+
 ## Device Credentials & SSH (Lab Only)
 
 * **IP Domain Name:** `nova.com`
@@ -205,6 +216,6 @@ All internal servers connect to `HQ-SW2` (`Fa0/1 – Fa0/4`) with Subnet Mask `2
 - [x] **Inter-VLAN Routing & FHRP:** SVIs + HSRP in HQ; Router-on-a-Stick (ROAS) in Branch
 - [x] **Routing:** OSPFv2 (Area 0, manual Router IDs, `passive-interface`, `default-information originate`) + Static / Floating Static default routes
 - [x] **IP Services:** DHCP + DHCP Relay (`ip helper-address`), PAT (NAT Overload), Static PAT (Port Forwarding) for internal Web server, DNS, NTP, Syslog, RADIUS (`SRV-AAA`)
-- [ ] **Wireless (WLAN):** WLC + LAP deployment with `NovaTech-Corp` and `NovaTech-Guest` SSIDs (WPA2)
+- [x] **Wireless (WLAN):** Segmented Wi-Fi (`Corp-WiFi`, `Guest-WiFi`, `Branch-Guest` with WPA2-PSK AES) mapped to dedicated VLANs
 - [ ] **Security (L2 & L3):** SSHv2, encrypted passwords, Port Security, DHCP Snooping, Dynamic ARP Inspection (DAI), Standard & Extended ACLs
 - [ ] **Verification & Documentation:** Export running configs to `configs/` and attach verification outputs
