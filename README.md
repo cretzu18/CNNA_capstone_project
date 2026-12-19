@@ -14,6 +14,7 @@ A complete medium-sized enterprise network design and implementation built in **
 
 ## Topology
 
+![Network Topology](./topology.png)
 
 _Topology file:_ [`medium_business_topology.pkt`](./medium_business_topology.pkt)
 
@@ -233,4 +234,4 @@ All internal servers connect to `HQ-SW2` (`Fa0/1 – Fa0/4`) with Subnet Mask `2
 - [x] **IP Services:** DHCP + DHCP Relay (`ip helper-address`), PAT (NAT Overload), Static PAT (Port Forwarding) for internal Web server, DNS, NTP, Syslog, RADIUS (`SRV-AAA`)
 - [x] **Wireless (WLAN):** Segmented Wi-Fi (`Corp-WiFi`, `Guest-WiFi`, `Branch-Guest` with WPA2-PSK AES) mapped to dedicated VLANs
 - [x] **Security (L2 & L3):** SSHv2, encrypted passwords, Port Security, DHCP Snooping, Dynamic ARP Inspection (DAI), Standard & Extended ACLs
-- [ ] **Verification & Documentation:** Export running configs to `configs/` and attach verification outputs
+- [x] **Verification & Documentation:** Exported device running configurations to [`configs/`](./configs/) and added final topology diagram ([`topology.png`](./topology.png))

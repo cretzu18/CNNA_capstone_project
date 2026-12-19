@@ -1,0 +1,130 @@
+!
+version 15.1
+service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname HQ-R1
+!
+!
+!
+enable secret 5 $1$mERr$O2fMvg7isbbT3VWGfDrxS0
+!
+!
+!
+!
+!
+!
+no ip cef
+no ipv6 cef
+!
+!
+!
+username Admin01 secret 5 $1$mERr$RKCaOWzkYGLER86ty0mys.
+!
+!
+license udi pid CISCO2911/K9 sn FTX1524H30L-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+no ip domain-lookup
+ip domain-name nova.com
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ description Link to ISP
+ ip address 203.0.113.1 255.255.255.252
+ ip nat outside
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ description Link to HQ-MLS1
+ ip address 10.10.1.81 255.255.255.252
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ description Link to HQ-MLS2
+ ip address 10.10.1.85 255.255.255.252
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface Serial0/0/0
+ description Link to BR-R1
+ ip address 172.16.0.1 255.255.255.252
+ ip nat inside
+!
+interface Serial0/0/1
+ no ip address
+ clock rate 2000000
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ network 10.10.1.80 0.0.0.3 area 0
+ network 10.10.1.84 0.0.0.3 area 0
+ network 172.16.0.0 0.0.0.3 area 0
+ default-information originate
+!
+ip nat inside source list 1 interface GigabitEthernet0/0 overload
+ip nat inside source static tcp 10.10.1.53 443 203.0.113.1 443 
+ip classless
+ip route 0.0.0.0 0.0.0.0 203.0.113.2 
+!
+ip flow-export version 9
+!
+!
+access-list 1 permit 10.0.0.0 0.255.255.255
+ip access-list standard SSH_ADMIN_ONLY
+ permit 10.10.1.32 0.0.0.15
+ deny any
+!
+banner motd 'This is a router for HQ!'
+!
+!
+!
+!
+logging trap debugging
+logging 10.10.1.54
+line con 0
+ logging synchronous
+!
+line aux 0
+!
+line vty 0 4
+ access-class SSH_ADMIN_ONLY in
+ login local
+ transport input ssh
+line vty 5 15
+ login local
+ transport input ssh
+!
+!
+ntp server 10.10.1.54
+!
+end
+

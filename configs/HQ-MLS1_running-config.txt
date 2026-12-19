@@ -1,0 +1,327 @@
+!
+version 12.2(37)SE1
+service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname HQ-MLS1
+!
+!
+no profinet
+enable secret 5 $1$mERr$O2fMvg7isbbT3VWGfDrxS0
+!
+!
+!
+!
+!
+ip routing
+!
+!
+!
+!
+username Admin01 secret 5 $1$mERr$RKCaOWzkYGLER86ty0mys.
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+no ip domain-lookup
+ip domain-name nova.com
+!
+!
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,30,40 priority 24576
+spanning-tree vlan 50,60,99 priority 28672
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ description Link to HQ-MLS2
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,60,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+!
+interface FastEthernet0/1
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,60,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/2
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,60,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/3
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,60,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/4
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,60,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ channel-protocol lacp
+ channel-group 1 mode active
+!
+interface FastEthernet0/5
+ description Link to HQ-R1
+ no switchport
+ ip address 10.10.1.82 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/6
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/7
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/8
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/9
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/10
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/11
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/12
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/13
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/14
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/15
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/23
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface FastEthernet0/24
+ switchport access vlan 999
+ switchport mode access
+ shutdown
+!
+interface GigabitEthernet0/1
+ description Link to HQ-SW1
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,60,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+!
+interface GigabitEthernet0/2
+ description Link to HQ-SW2
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,60,99
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ mac-address 0001.963e.8601
+ ip address 10.10.1.34 255.255.255.240
+ ip helper-address 10.10.1.52
+ standby version 2
+ standby 10 ip 10.10.1.33
+ standby 10 priority 110
+ standby 10 preempt
+!
+interface Vlan20
+ mac-address 0001.963e.8602
+ ip address 10.10.0.130 255.255.255.192
+ ip helper-address 10.10.1.52
+ ip access-group SALES_POLICY in
+ standby version 2
+ standby 20 ip 10.10.0.129
+ standby 20 priority 110
+ standby 20 preempt
+!
+interface Vlan30
+ mac-address 0001.963e.8603
+ ip address 10.10.1.2 255.255.255.224
+ ip helper-address 10.10.1.52
+ standby version 2
+ standby 30 ip 10.10.1.1
+ standby 30 priority 110
+ standby 30 preempt
+!
+interface Vlan40
+ mac-address 0001.963e.8604
+ ip address 10.10.1.50 255.255.255.240
+ standby version 2
+ standby 40 ip 10.10.1.49
+ standby 40 priority 110
+ standby 40 preempt
+!
+interface Vlan50
+ mac-address 0001.963e.8605
+ ip address 10.10.0.2 255.255.255.128
+ ip helper-address 10.10.1.52
+ ip access-group GUEST_ISOLATION in
+ standby version 2
+ standby 50 ip 10.10.0.1
+ standby 50 preempt
+!
+interface Vlan60
+ mac-address 0001.963e.8606
+ ip address 10.10.0.194 255.255.255.192
+ ip helper-address 10.10.1.52
+ standby version 2
+ standby 60 ip 10.10.0.193
+ standby 60 preempt
+!
+interface Vlan99
+ mac-address 0001.963e.8607
+ ip address 10.10.1.66 255.255.255.240
+ ip helper-address 10.10.1.52
+ standby version 2
+ standby 99 ip 10.10.1.65
+ standby 99 preempt
+!
+router ospf 1
+ router-id 2.2.2.2
+ log-adjacency-changes
+ passive-interface default
+ no passive-interface FastEthernet0/5
+ no passive-interface Vlan99
+ network 10.10.0.0 0.0.1.255 area 0
+!
+ip classless
+!
+ip flow-export version 9
+!
+!
+ip access-list standard SSH_ADMIN_ONLY
+ permit 10.10.1.32 0.0.0.15
+ deny any
+ip access-list extended GUEST_ISOLATION
+ permit udp 10.10.0.0 0.0.0.127 host 10.10.1.52 eq domain
+ permit tcp 10.10.0.0 0.0.0.127 host 10.10.1.52 eq domain
+ deny ip 10.10.0.0 0.0.0.127 10.0.0.0 0.255.255.255
+ deny ip 10.10.0.0 0.0.0.127 172.16.0.0 0.15.255.255
+ permit ip any any
+ip access-list extended SALES_POLICY
+ deny ip 10.10.0.128 0.0.0.63 10.10.1.0 0.0.0.31
+ permit ip any any
+!
+banner motd 'This is a multi-layer switch for HQ'
+!
+!
+!
+!
+!
+logging trap debugging
+logging 10.10.1.54
+line con 0
+ logging synchronous
+!
+line aux 0
+!
+line vty 0 4
+ access-class SSH_ADMIN_ONLY in
+ login local
+ transport input ssh
+line vty 5 15
+ access-class SSH_ADMIN_ONLY in
+ login local
+ transport input ssh
+!
+!
+!
+ntp server 10.10.1.54
+!
+end
+
