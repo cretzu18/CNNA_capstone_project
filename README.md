@@ -193,6 +193,21 @@ All internal servers connect to `HQ-SW2` (`Fa0/1 – Fa0/4`) with Subnet Mask `2
 
 ---
 
+## Security (Layer 2 & Layer 3)
+
+### Layer 2 Security (`HQ-SW1`, `HQ-SW2`, `BR-SW1`)
+* **Port Security:** Enabled on PC/IP Phone access ports (`maximum 2`, `mac-address sticky`, `violation restrict`). Unused ports are shut down and assigned to `VLAN 999` (`BLACKHOLE`).
+* **DHCP Snooping:** Enabled on client VLANs (`10,20,30,50,60,99` in HQ; `110,120,130,199` in Branch) with `no ip dhcp snooping information option` for relay compatibility. Only trunk uplinks and the `SRV-DNS-DHCP` port (`HQ-SW2 Fa0/1`) are configured as `trust`.
+* **Dynamic ARP Inspection (DAI):** Enabled on DHCP-served VLANs (`10,20,30,50,60` in HQ; `110,120,130` in Branch), trusting only trunk uplinks to prevent ARP spoofing without disrupting static-IP servers.
+
+### Layer 3 Security (ACLs & Device Hardening)
+* **Device Hardening:** SSHv2 only (Telnet disabled), `enable secret`, `service password-encryption`, MOTD banners, and `no ip domain-lookup` across all internal devices.
+* **Standard ACL (`SSH_ADMIN_ONLY`):** Applied `in` on VTY lines of all internal switches, MLSs, and routers — permits SSH strictly from `IT_ADMIN` (`10.10.1.32/28`) and denies/logs all other sources.
+* **Extended ACL (`GUEST_ISOLATION` / `BR_GUEST_ISOLATION`):** Applied `in` on `Vlan50` (`HQ-MLS1` & `HQ-MLS2`) and `Gig0/0.120` (`BR-R1`) — allows DNS (`10.10.1.52:53`) and public Internet access while blocking all traffic to private RFC 1918 networks (`10.0.0.0/8`, `172.16.0.0/12`).
+* **Extended ACL (`SALES_POLICY`):** Applied `in` on `Vlan20` (`HQ-MLS1` & `HQ-MLS2`) — blocks `SALES` (`10.10.0.128/26`) from accessing `HR_FINANCE` (`10.10.1.0/27`) while permitting access to servers and Internet.
+
+---
+
 ## Device Credentials & SSH (Lab Only)
 
 * **IP Domain Name:** `nova.com`
@@ -217,5 +232,5 @@ All internal servers connect to `HQ-SW2` (`Fa0/1 – Fa0/4`) with Subnet Mask `2
 - [x] **Routing:** OSPFv2 (Area 0, manual Router IDs, `passive-interface`, `default-information originate`) + Static / Floating Static default routes
 - [x] **IP Services:** DHCP + DHCP Relay (`ip helper-address`), PAT (NAT Overload), Static PAT (Port Forwarding) for internal Web server, DNS, NTP, Syslog, RADIUS (`SRV-AAA`)
 - [x] **Wireless (WLAN):** Segmented Wi-Fi (`Corp-WiFi`, `Guest-WiFi`, `Branch-Guest` with WPA2-PSK AES) mapped to dedicated VLANs
-- [ ] **Security (L2 & L3):** SSHv2, encrypted passwords, Port Security, DHCP Snooping, Dynamic ARP Inspection (DAI), Standard & Extended ACLs
+- [x] **Security (L2 & L3):** SSHv2, encrypted passwords, Port Security, DHCP Snooping, Dynamic ARP Inspection (DAI), Standard & Extended ACLs
 - [ ] **Verification & Documentation:** Export running configs to `configs/` and attach verification outputs
